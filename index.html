@@ -3,97 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>24 Questions for Palak</title>
+    <title>Be My Valentine?</title>
     <style>
-        body {
-            margin: 0;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background-color: #ffdeeb;
-            font-family: 'Arial', sans-serif;
-            overflow: hidden;
-        }
-
-        #container {
-            text-align: center;
-            background: white;
-            padding: 40px;
-            border-radius: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            z-index: 10;
-            width: 320px;
-        }
-
+        body { margin: 0; height: 100vh; display: flex; justify-content: center; align-items: center; background-color: #ffdeeb; font-family: 'Arial', sans-serif; overflow: hidden; }
+        #container { text-align: center; background: white; padding: 40px; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 10; width: 320px; }
         h1 { color: #d63384; font-size: 1.8rem; margin-bottom: 30px; }
-
-        .btn-group {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            position: relative;
-            height: 50px;
-        }
-
-        button {
-            padding: 12px 28px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            border: none;
-            border-radius: 50px;
-            cursor: pointer;
-            transition: transform 0.1s;
-        }
-
+        .btn-group { display: flex; justify-content: center; gap: 20px; position: relative; height: 50px; }
+        button { padding: 12px 28px; font-size: 1.1rem; font-weight: bold; border: none; border-radius: 50px; cursor: pointer; z-index: 2; transition: transform 0.1s; }
         #yesBtn { background-color: #ff4d6d; color: white; }
-        #noBtn {
-            background-color: #adb5bd;
-            color: white;
-            position: absolute;
-            left: 170px; 
-            transition: all 0.2s ease;
-        }
+        #noBtn { background-color: #adb5bd; color: white; position: absolute; left: 170px; transition: all 0.2s ease; }
 
-        #success-screen {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: #fff0f3;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-        }
+        /* Success Screen & Wide Carousel */
+        #success-screen { display: none; position: fixed; inset: 0; background: #fff0f3; flex-direction: column; justify-content: center; align-items: center; z-index: 100; }
+        .carousel-container { position: relative; width: 95%; max-width: 800px; height: 80vh; background: black; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); display: flex; justify-content: center; align-items: center; }
+        .slide { display: none; width: 100%; height: 100%; object-fit: contain; }
+        .slide.active { display: block; }
 
-        #success-screen img {
-            max-width: 90%;
-            max-height: 70vh;
-            border-radius: 20px;
-            border: 8px solid white;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-            margin-top: 20px;
-        }
-
-        .heart {
-            color: #ff4d6d;
-            position: absolute;
-            font-size: 20px;
-            user-select: none;
-            pointer-events: none;
-            animation: float 3s linear infinite;
-        }
-
-        @keyframes float {
-            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
-        }
+        .nav-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255, 77, 109, 0.5); color: white; border: none; padding: 15px; cursor: pointer; border-radius: 50%; z-index: 10; font-size: 1.2rem; }
+        .prev { left: 15px; } .next { right: 15px; }
+        .heart { color: #ff4d6d; position: absolute; pointer-events: none; animation: float 3s linear infinite; }
+        @keyframes float { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; } }
     </style>
 </head>
 <body>
 
     <div id="container">
-        <h1>Will you be my Valentine Palak ma'am? ❤️</h1>
+        <h1>Will you be my Valentine? ❤️</h1>
         <div class="btn-group">
             <button id="yesBtn" onclick="celebrate()">Yes</button>
             <button id="noBtn" onmouseover="moveNo()">No</button>
@@ -101,14 +36,21 @@
     </div>
 
     <div id="success-screen">
-    <h1 style="font-size: 2.5rem; color: #ff4d6d;">YAY! 🥰</h1>
-    <img id="valImage" src="image.jpg" alt="Image not found" 
-         onerror="document.getElementById('debug').innerHTML = 'Browser tried to find: ' + this.src">
-    <p id="debug" style="color: red; font-family: monospace;"></p>
-</div>
+        <h1 style="color: #ff4d6d; margin-bottom: 20px;">YAY! 🥰</h1>
+        <div class="carousel-container">
+            <img class="slide active" src="image.jpg">
+            <img class="slide" src="image2.jpeg">
+            <video class="slide" src="video1.mp4" playsinline></video>
+            
+            <button class="nav-btn prev" onclick="changeSlide(-1)">❮</button>
+            <button class="nav-btn next" onclick="changeSlide(1)">❯</button>
+        </div>
+    </div>
 
     <script>
-        // Move the "No" button
+        let currentSlide = 0;
+        let autoTimer;
+
         function moveNo() {
             const noBtn = document.getElementById('noBtn');
             const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
@@ -118,22 +60,45 @@
             noBtn.style.top = y + 'px';
         }
 
-        // Show the success screen
-        function celebrate() {
-            document.getElementById('success-screen').style.display = 'flex';
-            createHearts();
+        function changeSlide(direction) {
+            clearTimeout(autoTimer);
+            const slides = document.querySelectorAll('.slide');
+            slides[currentSlide].classList.remove('active');
+            
+            if (slides[currentSlide].tagName === 'VIDEO') {
+                slides[currentSlide].pause();
+                slides[currentSlide].currentTime = 0;
+            }
+
+            currentSlide = (currentSlide + direction + slides.length) % slides.length;
+            const nextSlide = slides[currentSlide];
+            nextSlide.classList.add('active');
+            handleAutoAdvance(nextSlide);
         }
 
-        // Fallback: If .png fails, try loading it as .jpg
-        function tryJpg() {
-            const img = document.getElementById('valImage');
-            if (img.src.includes('.png')) {
-                img.src = 'image.jpg';
+        function handleAutoAdvance(slide) {
+            if (slide.tagName === 'VIDEO') {
+                slide.muted = false; // Unmute enabled by the 'Yes' click interaction
+                slide.play().catch(e => {
+                    slide.muted = true; // Fallback if browser still objects
+                    slide.play();
+                });
+                slide.onended = () => changeSlide(1);
+            } else {
+                autoTimer = setTimeout(() => changeSlide(1), 3000);
             }
         }
 
+        function celebrate() {
+            document.getElementById('success-screen').style.display = 'flex';
+            document.getElementById('container').style.display = 'none';
+            createHearts();
+            const firstSlide = document.querySelectorAll('.slide')[0];
+            handleAutoAdvance(firstSlide);
+        }
+
         function createHearts() {
-            for(let i=0; i<30; i++) {
+            for(let i=0; i<25; i++) {
                 setTimeout(() => {
                     const heart = document.createElement('div');
                     heart.className = 'heart';
@@ -143,7 +108,7 @@
                     heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
                     heart.style.animationDuration = (Math.random() * 2 + 2) + 's';
                     document.body.appendChild(heart);
-                }, i * 100);
+                }, i * 150);
             }
         }
     </script>
